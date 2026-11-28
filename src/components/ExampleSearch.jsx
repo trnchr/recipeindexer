@@ -40,7 +40,7 @@ function buildSteps() {
     add({ words: [FIRST_WORD], typing, rows: 'first' }, i === SECOND_WORD.length ? 350 : LETTER_DELAY)
   }
   add({ words: [FIRST_WORD, SECOND_WORD], rows: 'narrowing' }, 450) // non-miso recipes fade out
-  add({ words: [FIRST_WORD, SECOND_WORD], rows: 'both' }, 5000) // the pause between rounds
+  add({ words: [FIRST_WORD, SECOND_WORD], rows: 'both' }, 4000) // the pause between rounds
   add({ words: [FIRST_WORD, SECOND_WORD], rows: 'both', leaving: true }, 500)
 
   return steps
@@ -110,6 +110,17 @@ function ResultRows({ step }) {
 export default function ExampleSearch() {
   const [stepIndex, setStepIndex] = useState(FINAL_STEP)
   const step = STEPS[stepIndex]
+  const [ready, setReady] = useState(false)
+
+  // Once the page has loaded in the browser, start the animation from the very
+  // beginning (empty box, then typing "chicken"). The pre-built page holds the
+  // finished search for search engines, but CSS keeps it invisible until now
+  // (except for people who turn off animations), so it never flashes on screen.
+  useEffect(() => {
+    setReady(true)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    setStepIndex(0)
+  }, [])
 
   // Move to the next step after this one's wait. Runs in the browser only.
   useEffect(() => {
@@ -125,7 +136,10 @@ export default function ExampleSearch() {
         Example: searching for chicken finds 6 sample recipes. Adding miso narrows it to the 3 recipes that have both.
       </p>
 
-      <div className={step.leaving ? 'example-search is-leaving' : 'example-search'} aria-hidden="true">
+      <div
+        className={`example-search${ready ? ' is-ready' : ''}${step.leaving ? ' is-leaving' : ''}`}
+        aria-hidden="true"
+      >
         <div className="search-sample">
           {step.words.map((word) => (
             <span className="chip" key={word}>

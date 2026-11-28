@@ -225,7 +225,7 @@ function SignedIn({ session }) {
 
         <section className="panel" aria-labelledby="coming-title">
           <h2 className="section-label" id="coming-title">
-            Coming up
+            Coming soon
           </h2>
           <ul className="menu">
             {COMING_UP.map((item) => (

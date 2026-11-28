@@ -505,12 +505,30 @@
 .example-search {
   pointer-events: none;
   user-select: none;
+}
+
+/* End of a round: the words, count and results fade out before starting
+   again. The search box itself (and its blinking cursor) stays put. */
+.example-search .chip,
+.example-search .count-label,
+.example-search .example-results {
   transition: opacity 400ms ease;
 }
 
-/* End of a round: everything fades out before starting again. */
-.example-search.is-leaving {
+.example-search.is-leaving .chip,
+.example-search.is-leaving .count-label,
+.example-search.is-leaving .example-results {
   opacity: 0;
+}
+
+/* Before the page's code has loaded, the pre-built finished search is kept
+   invisible (only the empty box shows), so it doesn't flash before the
+   animation starts. The text is still in the page for search engines. */
+.example-search:not(.is-ready) .chip,
+.example-search:not(.is-ready) .count-label,
+.example-search:not(.is-ready) .example-results {
+  opacity: 0;
+  transition: none;
 }
 
 .search-sample__typing {
@@ -581,12 +599,21 @@
 
 /* People who turn off animations see the finished search, standing still. */
 @media (prefers-reduced-motion: reduce) {
-  .example-search,
+  .example-search .chip,
+  .example-search .count-label,
+  .example-search .example-results,
   .example-row--in,
   .example-row--settle,
   .search-sample__cursor {
     animation: none;
     transition: none;
+  }
+
+  /* No animation is coming, so show the finished search right away. */
+  .example-search:not(.is-ready) .chip,
+  .example-search:not(.is-ready) .count-label,
+  .example-search:not(.is-ready) .example-results {
+    opacity: 1;
   }
 }
 
