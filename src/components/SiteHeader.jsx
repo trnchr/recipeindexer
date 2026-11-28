@@ -141,7 +141,10 @@ export default function SiteHeader() {
         </Link>
         {session && (
           <nav className="site-nav" aria-label="Main">
-            <NavLink to="/library">My recipes</NavLink>
+            <NavLink to="/" end>
+              Home
+            </NavLink>
+            <NavLink to="/library">My Recipes</NavLink>
           </nav>
         )}
         <div className="site-header__account">

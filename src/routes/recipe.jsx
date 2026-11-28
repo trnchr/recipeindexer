@@ -5,7 +5,7 @@ import GoogleButton from '../components/GoogleButton.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
 import { useSession } from '../lib/auth.js'
 import { useLibraryAddress } from '../lib/libraryAddress.js'
-import { deleteRecipe, getRecipe, siteName } from '../lib/recipes.js'
+import { deleteRecipe, detailsLine, getRecipe, siteName } from '../lib/recipes.js'
 import { pageMeta, SITE_NAME } from '../lib/site.js'
 
 // One recipe's own page, at /library/<recipe id>.
@@ -113,19 +113,13 @@ function RecipeEdit({ recipe, onSaved, onCancel }) {
 }
 
 function RecipeView({ recipe, note, confirming, onEdit, onDelete, onKeep }) {
-  // "Servings: 4 · Total time: 45 minutes", leaving out any that are empty.
-  const details = [
-    recipe.servings && `Servings: ${recipe.servings}`,
-    recipe.total_time && `Total time: ${recipe.total_time}`,
-  ].filter(Boolean)
-
   return (
     <>
       <header className="page-head">
         <BackToRecipes />
         <h1 className="headline headline--display">{recipe.title}</h1>
         <div className="menu-detail menu-detail--split">
-          {details.length > 0 && <p>{details.join(' · ')}</p>}
+          <p>{detailsLine(recipe)}</p>
           <SourceTag sourceUrl={recipe.source_url} />
         </div>
         {confirming ? (

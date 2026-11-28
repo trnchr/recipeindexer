@@ -33,6 +33,15 @@ export function siteName(sourceUrl) {
 // A recipe with a source link shows the website's name, for example
 // "https://www.seriouseats.com/best-chili" becomes "Source: seriouseats.com",
 // to credit the original site. A recipe without one shows "Source: manual".
+// Servings and total time, always both labels even when one is empty, so every
+// recipe has the same line: "Servings: 4 · Total time: 45 minutes",
+// or "Servings: · Total time:" if neither was filled in.
+export function detailsLine(recipe) {
+  const servings = `Servings: ${recipe.servings ?? ''}`.trim()
+  const totalTime = `Total time: ${recipe.total_time ?? ''}`.trim()
+  return `${servings} · ${totalTime}`
+}
+
 export function sourceLabel(recipe) {
   if (!recipe.source_url) return 'Source: manual'
   return `Source: ${siteName(recipe.source_url) ?? 'website'}`
@@ -61,17 +70,30 @@ function optional(text) {
 }
 
 // Checks a typed link. Returns the link, null if left empty, or throws.
+// "seriouseats.com/best-chili" is saved as "https://seriouseats.com/best-chili".
+// Only http:// and https:// links are allowed, so a link like "javascript:..."
+// (which could run code when clicked) is refused.
 function checkLink(text) {
   const value = optional(text)
   if (value === null) return null
+
+  // Starts with some other kind of address, like "javascript:" or "mailto:".
+  // (A colon followed by a number is a port, as in "example.com:8080", so that's fine.)
+  const otherKind = !/^https?:\/\//i.test(value) && /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(value)
+  if (otherKind) {
+    throw new Error('The source link should start with https:// or http://')
+  }
+
+  const withStart = /^https?:\/\//i.test(value) ? value : `https://${value}`
   let url
   try {
-    url = new URL(value)
+    url = new URL(withStart)
   } catch {
-    throw new Error('The source link should be a full web address, starting with https://')
+    url = null
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    throw new Error('The source link should start with https:// or http://')
+  // A real web address has a dot in its site name ("seriouseats.com", not "chili").
+  if (!url || !url.hostname.includes('.')) {
+    throw new Error('The source link should be a web address, like seriouseats.com/best-chili')
   }
   return url.href
 }

@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import GoogleButton from '../components/GoogleButton.jsx'
 import IngredientSearch from '../components/IngredientSearch.jsx'
 import { useSession } from '../lib/auth.js'
-import { listRecipes, sourceLabel } from '../lib/recipes.js'
+import { detailsLine, listRecipes, sourceLabel } from '../lib/recipes.js'
 import { searchRecipes, toSearchWords } from '../lib/search.js'
 import { pageMeta } from '../lib/site.js'
 
@@ -65,12 +65,6 @@ function RecipeList({ recipes }) {
   return (
     <ul className="menu">
       {recipes.map((recipe) => {
-        // "Servings: 4 · Total time: 45 minutes", leaving out any that are empty.
-        const details = [
-          recipe.servings && `Servings: ${recipe.servings}`,
-          recipe.total_time && `Total time: ${recipe.total_time}`,
-        ].filter(Boolean)
-
         return (
           <li className="menu-item" key={recipe.id}>
             <p className="menu-name">
@@ -80,7 +74,7 @@ function RecipeList({ recipes }) {
             </p>
             {/* Servings and time on the left, the source bubble on the right. */}
             <div className="menu-detail menu-detail--split">
-              {details.length > 0 && <p>{details.join(' · ')}</p>}
+              <p>{detailsLine(recipe)}</p>
               <p className="source-tag">{sourceLabel(recipe)}</p>
             </div>
           </li>
@@ -208,7 +202,7 @@ function SignedIn({ session }) {
         <h1 className="headline headline--display">{firstName ? `${firstName}’s recipes` : 'Your recipes'}</h1>
         <p className="count-label">{countLabel(recipes)}</p>
         <p>
-          {/* Its own page (/library/new), so "My recipes" and the browser's
+          {/* Its own page (/library/new), so "My Recipes" and the browser's
               Back button both return here. Passes the search along. */}
           <Link className="btn-primary" to="/library/new" state={{ librarySearch: search }}>
             Add a recipe

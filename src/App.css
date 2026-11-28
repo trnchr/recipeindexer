@@ -349,7 +349,7 @@
 .page-head {
   display: grid;
   gap: var(--space-md);
-  margin-bottom: var(--section-gap);
+  margin-bottom: var(--block-gap);
 }
 
 .updated {
@@ -494,15 +494,100 @@
   font-weight: 500;
 }
 
-/* Looks like an empty search box's placeholder; the whole box is a picture of a search. */
-.search-sample__hint {
-  padding-left: var(--space-xs);
-  font-size: 1rem;
-  color: var(--sage-muted);
-}
-
 .search-sample + .count-label {
   margin-top: var(--space-xl);
+}
+
+/* ---------- Animated example search (home page) ----------
+   A looping picture of a search: "chicken" is typed (6 recipes), then "miso"
+   (down to 3). It is not a real search box, so it ignores the mouse. */
+
+.example-search {
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 400ms ease;
+}
+
+/* End of a round: everything fades out before starting again. */
+.example-search.is-leaving {
+  opacity: 0;
+}
+
+.search-sample__typing {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding-left: var(--space-xs);
+  font-size: 1rem;
+}
+
+/* Blinking text cursor after the typed letters. */
+.search-sample__cursor {
+  width: 2px;
+  height: 1.2em;
+  margin-left: 1px;
+  background: var(--ticket-green);
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The invisible full list and the moving list sit in the same spot. The
+   invisible one always holds the space for 6 rows, so the page doesn't jump. */
+.example-results {
+  display: grid;
+}
+
+.example-results > .menu {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.example-results__space {
+  visibility: hidden;
+}
+
+/* Result rows appear one after another... */
+.example-row--in {
+  animation: row-in 350ms ease-out both;
+}
+
+/* ...the ones without miso fade away... */
+.example-row--in.example-row--out {
+  animation: row-out 400ms ease-in both;
+}
+
+/* ...and the 3 that are left fade in again in their new places. */
+.example-row--settle {
+  animation: row-in 400ms ease-out both;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes row-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* People who turn off animations see the finished search, standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .example-search,
+  .example-row--in,
+  .example-row--settle,
+  .search-sample__cursor {
+    animation: none;
+    transition: none;
+  }
 }
 
 .sample-note {
@@ -635,7 +720,7 @@ a.source-tag--link:hover {
 .hero {
   display: grid;
   gap: var(--space-lg);
-  margin-bottom: var(--section-gap);
+  margin-bottom: var(--block-gap);
 }
 
 .hero-title {
@@ -657,12 +742,12 @@ a.source-tag--link:hover {
 
 .home-stack {
   display: grid;
-  gap: var(--space-xl);
+  gap: var(--block-gap);
 }
 
 .library-grid {
   display: grid;
-  gap: var(--space-xl);
+  gap: var(--block-gap);
   align-items: start;
 }
 
@@ -677,7 +762,7 @@ a.source-tag--link:hover {
   display: grid;
   gap: var(--space-lg);
   align-items: center;
-  margin-top: var(--section-gap);
+  margin-top: var(--block-gap);
 }
 
 .cta-text {
@@ -707,7 +792,7 @@ a.source-tag--link:hover {
 
 .doc {
   display: grid;
-  gap: var(--space-xl);
+  gap: var(--block-gap);
 }
 
 .doc__head {
@@ -743,7 +828,7 @@ a.source-tag--link:hover {
   .doc {
     grid-template-columns: 220px minmax(0, 1fr);
     column-gap: clamp(40px, 6vw, 88px);
-    row-gap: var(--section-gap);
+    row-gap: var(--block-gap);
   }
   .doc__head {
     grid-column: 1 / -1;

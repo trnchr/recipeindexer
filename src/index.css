@@ -39,8 +39,11 @@
   --space-xl: 40px;
   --space-2xl: 64px;
 
-  /* Space between the big sections of a page: grows with the screen. */
+  /* Space above and below a page's content (under the top bar, above the footer). */
   --section-gap: clamp(48px, 7vw, 88px);
+  /* Space between blocks on a page: under a page's heading, and between panels.
+     Every page uses this, so the spacing is the same everywhere. */
+  --block-gap: var(--space-xl);
   /* Widest the page content gets, and the space at its sides. */
   --container: 1120px;
   --gutter: clamp(16px, 4vw, 40px);

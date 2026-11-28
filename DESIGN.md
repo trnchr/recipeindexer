@@ -76,6 +76,7 @@ spacing:
   xl: "40px"
   2xl: "64px"
   section: "clamp(48px, 7vw, 88px)"
+  block: "40px"
   gutter: "clamp(16px, 4vw, 40px)"
   container: "1120px"
   header: "64px"
@@ -244,7 +245,8 @@ Rubik is saved in the project (`public/fonts`, two variable files covering weigh
 
 - **The frame:** green top bar, cream page, footer. The page is at least as tall as the screen, so the footer always sits at the bottom even on short pages.
 - **Width:** content is at most 1120px wide, centered. The side margins (the "gutter") grow with the screen, from 16px on small phones to 40px on large screens. The top bar's contents line up with the page content below it.
-- **Space between sections:** big parts of a page are separated by a gap that grows with the screen, from 48px on phones to 88px on large screens (`--section-gap`). The page starts three-quarters of that gap below the top bar and ends a full gap above the footer.
+- **Space around the page:** the page starts below the top bar and ends above the footer with a gap that grows with the screen, from 48px on phones to 88px on large screens (`--section-gap`): three-quarters of it at the top, all of it at the bottom.
+- **Space between blocks:** on every page, the space under the page heading (title, intro, buttons) and between panels is the same 40px (`--block-gap`). The owner found the old 48–88px gap under headings looked like an extra blank line. New pages use `--block-gap` too; never put `--section-gap` between a heading and the content under it.
 - **Side by side on wide screens:** on the home page, "How it works" then the example search are full-width panels stacked 40px apart; from 900px the search results sit in two columns and the three steps of "How it works" sit side by side. On the library page, from 900px the main panel takes 3 parts and "Coming up" 2 parts.
 - **Call-to-action band:** a full-width panel with text on the left and the button on the right from 760px; stacked below that.
 - **Text pages (How it works, Privacy, Terms):** from 900px, a 220px "On this page" column on the left that stays in view while you scroll, and the text on the right (at most 68 characters wide), with a 40 to 88px gap between them. Below 900px the "On this page" list sits in its own bordered box above the text. Jumping to a section leaves room for the sticky bar.
@@ -256,12 +258,12 @@ Rubik is saved in the project (`public/fonts`, two variable files covering weigh
 Flat. No drop shadows, inner shadows, blur, gradients or paper textures anywhere. Depth comes from color and lines only: the green bar against the cream page, and thin Herb Rule borders around panels. The top bar stays stuck to the top of the screen while the page scrolls under it, with nothing but its zigzag edge separating them. State changes use color fills (Mint Wash on cream pills, Deep Herb on green buttons), never lift. The only physical touch is the Google button pressing 1px down while held.
 
 ### Motion
-None on arrival. Hover color changes take 150ms with a quick-start, soft-landing curve (`cubic-bezier(0.16, 1, 0.3, 1)`). That's all.
+None on arrival. Hover color changes take 150ms with a quick-start, soft-landing curve (`cubic-bezier(0.16, 1, 0.3, 1)`). The one exception is the home page's example search, a looping demo: "chicken" is typed (6 recipes appear), then "miso" (the 3 without it fade out), a 5-second hold, and it starts again. It is turned off for people who ask for reduced motion, who see the finished result.
 
 ### Named Rules
 **The Flat Print Rule.** If it couldn't be printed with flat inks on cream paper, it doesn't belong. (The zigzag is made with a CSS mask, a cutting tool: nobody sees a gradient or an image.)
 
-**The Still Page Rule.** Pages don't animate in. Only hover and press feedback moves, and only for 150ms.
+**The Still Page Rule.** Pages don't animate in. Only hover and press feedback moves, and only for 150ms. (Exception: the home page's example search demo, described under Motion.)
 
 ## Shapes
 
@@ -364,7 +366,7 @@ These come from the earlier seed and the owner's references and are not in the c
 - **Do** put every page under the sticky full-width Ticket Green bar with its small rounded zigzag trim, on a cream page that uses the screen's width (content up to 1120px).
 - **Do** keep every word on green at least 19px and bold; put smaller text on a cream pill or chip.
 - **Do** group each part of a page in a panel: cream, 1.5px Herb Rule border, 12px corners, no shadow.
-- **Do** leave generous space between sections (`--section-gap`, 48 to 88px); the owner asked for more breathing room, not less.
+- **Do** keep the same 40px gap (`--block-gap`) under every page heading and between panels, on every page. The owner wants roomy panels, but not an extra blank line under headings.
 - **Do** put panels side by side from 900px wide and stack them on phones.
 - **Do** use Rubik for everything: 800 for the brand and headings, 700 for recipe names, labels and green-bar text, 500 for chips and small buttons, 400 for reading text.
 - **Do** use Toasted Amber uppercase labels (700, 0.06em tracking) as the headings of panels, lists and counts.
