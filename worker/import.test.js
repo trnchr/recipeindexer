@@ -3,7 +3,7 @@
 // made up for these tests, not copied from real recipe sites.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { cleanText, describeMinutes, readRecipe } from './recipe-data.js'
+import { cleanText, describeMinutes, readRecipe, tidyBrackets } from './recipe-data.js'
 import { checkImportLink } from './safe-url.js'
 
 const OWN_HOST = 'recipes.example.org'
@@ -85,6 +85,15 @@ describe('reading a recipe from a page', () => {
     })
   })
 
+  test('tidies doubled parentheses in ingredient lines', () => {
+    const data = { ...BASIC, recipeIngredient: ['1 can ((4 oz)) green chiles', '2 cups rice ( about 400 g )', '1 cup milk ()'] }
+    assert.deepEqual(readRecipe(page(data), 'https://site.com/').ingredients, [
+      '1 can (4 oz) green chiles',
+      '2 cups rice (about 400 g)',
+      '1 cup milk',
+    ])
+  })
+
   test('finds the recipe inside an @graph group with other data', () => {
     const data = {
       '@context': 'https://schema.org',
@@ -149,6 +158,31 @@ describe('reading a recipe from a page', () => {
   test('limits how many ingredient lines are kept', () => {
     const data = { ...BASIC, recipeIngredient: Array.from({ length: 500 }, (_, i) => `item ${i}`) }
     assert.equal(readRecipe(page(data), 'https://site.com/').ingredients.length, 200)
+  })
+})
+
+describe('tidying brackets', () => {
+  test('turns doubled and tripled brackets into one pair', () => {
+    assert.equal(tidyBrackets('1 can ((4 oz)) chiles'), '1 can (4 oz) chiles')
+    assert.equal(tidyBrackets('1 can (((4 oz))) chiles'), '1 can (4 oz) chiles')
+    assert.equal(tidyBrackets('1 can (( 4 oz )) chiles'), '1 can (4 oz) chiles')
+    assert.equal(tidyBrackets('1 cup broth [[or water]]'), '1 cup broth [or water]')
+  })
+
+  test('removes spaces just inside brackets', () => {
+    assert.equal(tidyBrackets('2 cups rice ( about 400 g )'), '2 cups rice (about 400 g)')
+    assert.equal(tidyBrackets('1 cup broth [ or water ]'), '1 cup broth [or water]')
+  })
+
+  test('removes empty brackets', () => {
+    assert.equal(tidyBrackets('1 cup milk ()'), '1 cup milk')
+    assert.equal(tidyBrackets('1 ( ) cup [] milk'), '1 cup milk')
+  })
+
+  test('leaves real brackets inside brackets and normal lines alone', () => {
+    assert.equal(tidyBrackets('1 cup milk (whole (not skim))'), '1 cup milk (whole (not skim))')
+    assert.equal(tidyBrackets('1 (14 oz) can tomatoes (drained)'), '1 (14 oz) can tomatoes (drained)')
+    assert.equal(tidyBrackets('2 lbs chicken thighs'), '2 lbs chicken thighs')
   })
 })
 
