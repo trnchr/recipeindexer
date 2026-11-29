@@ -199,7 +199,18 @@ function SignedIn({ session }) {
   return (
     <>
       <header className="page-head">
-        <h1 className="headline headline--display">{firstName ? `${firstName}’s recipes` : 'Your recipes'}</h1>
+        <h1 className="headline headline--display">
+          {firstName ? (
+            <>
+              {/* The owner's name gets a thick amber underline, for a personal touch.
+                  The name and "’s" are one piece of text: as two pieces, the
+                  browser draws two underlines with a thin gap between them. */}
+              <span className="owner-name">{`${firstName}’s`}</span> recipes
+            </>
+          ) : (
+            'Your recipes'
+          )}
+        </h1>
         <p className="count-label">{countLabel(recipes)}</p>
         <p>
           {/* Its own page (/library/new), so "My Recipes" and the browser's
