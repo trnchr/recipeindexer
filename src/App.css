@@ -308,6 +308,17 @@
   letter-spacing: -0.015em;
 }
 
+/* The signed-in person's first name and its "’s" in the My recipes title
+   ("Christian’s recipes"): a thick, solid Toasted Amber underline, like a
+   highlighter stroke. Sizes are in em so it grows with the title. */
+.owner-name {
+  text-decoration-line: underline;
+  text-decoration-color: var(--amber-ink);
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.12em;
+  text-decoration-skip-ink: none; /* one solid bar, even under letters like g or y */
+}
+
 .section-label,
 .count-label {
   font-size: 0.875rem;

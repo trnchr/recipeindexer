@@ -1,4 +1,4 @@
-import { LIST_COLUMNS } from './recipes.js'
+import { LIST_COLUMNS, withCurrentKeywords } from './recipes.js'
 import { matchRecipes } from './search-match.js'
 import { supabase } from './supabase.js'
 
@@ -9,10 +9,13 @@ import { supabase } from './supabase.js'
 // How it works today:
 //   - The matching rules are in search-match.js (every word must match the
 //     start of a recipe keyword, so "chick" finds "chicken").
-//   - The browser does the matching. It loads every recipe's keyword list
-//     (small, even for hundreds of recipes) and checks each one. The
-//     database's security rules still mean you only ever get your own
-//     recipes.
+//   - The browser does the matching. It loads every recipe's ingredient
+//     lines and keyword list (small, even for hundreds of recipes) and checks
+//     each one. The database's security rules still mean you only ever get
+//     your own recipes.
+//   - Keywords are rebuilt from the ingredient lines with the current rules
+//     before matching (withCurrentKeywords in recipes.js), so a recipe saved
+//     before a keyword fix is still found.
 
 export { toSearchWords } from './search-match.js'
 
@@ -22,10 +25,12 @@ export { toSearchWords } from './search-match.js'
 export async function searchRecipes(words) {
   const { data, error } = await supabase
     .from('recipes')
-    .select(`${LIST_COLUMNS}, keywords`)
+    .select(`${LIST_COLUMNS}, ingredients, keywords`)
     .order('created_at', { ascending: false })
 
   if (error) throw new Error('The search could not be run. Please try again.')
 
-  return matchRecipes(data, words).map(({ keywords: _keywords, ...recipe }) => recipe)
+  return matchRecipes(withCurrentKeywords(data), words).map(
+    ({ ingredients: _ingredients, keywords: _keywords, ...recipe }) => recipe,
+  )
 }

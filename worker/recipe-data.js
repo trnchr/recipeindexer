@@ -107,10 +107,32 @@ export function cleanText(value, max) {
 // ---------------------------------------------------------------------------
 // The recipe's parts
 
+// Tidies brackets in an ingredient line. Some sites wrap amounts twice:
+//   "1 can ((4 oz)) green chiles" -> "1 can (4 oz) green chiles"
+//   "2 cups rice ( about 400 g )"  -> "2 cups rice (about 400 g)"
+//   "1 cup milk ()"                -> "1 cup milk"
+// The same goes for [square brackets]. Real brackets inside brackets, like
+// "(whole (not skim))", are left alone: only a pair wrapped straight around
+// another pair counts as doubled.
+export function tidyBrackets(line) {
+  let text = line
+  let before
+  do {
+    before = text
+    text = text.replace(/\(\s*\(([^()]*)\)\s*\)/g, '($1)').replace(/\[\s*\[([^[\]]*)\]\s*\]/g, '[$1]')
+  } while (text !== before)
+  return text
+    .replace(/([([])\s+/g, '$1') // "( 4 oz" -> "(4 oz"
+    .replace(/\s+([)\]])/g, '$1') // "4 oz )" -> "4 oz)"
+    .replace(/\s*(\(\)|\[\])/g, '') // drop empty "()" and "[]"
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 function ingredientLines(recipe) {
   const raw = [recipe.recipeIngredient ?? recipe.ingredients ?? []].flat()
   return raw
-    .map((line) => cleanText(line, LIMITS.line))
+    .map((line) => tidyBrackets(cleanText(line, LIMITS.line)))
     .filter(Boolean)
     .slice(0, LIMITS.lines)
 }

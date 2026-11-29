@@ -6,7 +6,7 @@ colors:
   deep-herb: "#00672C"
   coral-pink: "#FF6476"
   amber-ink: "#A46522"
-  ticket-cream: "#FFFFE6"
+  ticket-cream: "#FFFBEB"
   sage-muted: "#4A6B55"
   mint-wash: "#E3F2D9"
   pink-wash: "#FFE6E4"
@@ -191,16 +191,16 @@ The site is completely still. Nothing slides or fades in; only hover colors chan
 A three-ink print palette: leaf green, coral pink and cream. All colors live as CSS variables in `src/index.css`; change one there and it changes everywhere. (The names come from the earlier "ticket" design and were kept so nothing had to be renamed.)
 
 ### Primary
-- **Ticket Green** (#14A24E): the top bar, the home page heading, page headings, panel headings ("Start your own library"), section headings in long text, recipe names in rows, the Google and "Go to your recipes" buttons, the border of the example search box and of secondary buttons. Also the phone browser's toolbar color and the favicon's tile. On cream it reaches 3.3:1, enough only for large or bold text (about 19px bold or 24px regular and up). Lightened from the original #009640 at the owner's request; don't go lighter.
-- **Deep Herb** (#00672C): the text-safe green, 6.9:1 on cream. The default text color on the page: body text, links, chips, quiet list items, times on rows, the Sign in pill's text, secondary button text. Also the hover and busy fill of the green buttons.
+- **Ticket Green** (#14A24E): the top bar, the home page heading, page headings, panel headings ("Start your own library"), section headings in long text, recipe names in rows, the Google and "Go to your recipes" buttons, the border of the example search box and of secondary buttons. Also the phone browser's toolbar color and the favicon's tile. On cream it reaches 3.2:1, enough only for large or bold text (about 19px bold or 24px regular and up). Lightened from the original #009640 at the owner's request; don't go lighter.
+- **Deep Herb** (#00672C): the text-safe green, 6.8:1 on cream. The default text color on the page: body text, links, chips, quiet list items, times on rows, the Sign in pill's text, secondary button text. Also the hover and busy fill of the green buttons.
 
 ### Secondary
-- **Toasted Amber** (#A46522): a warm toasted amber, the site’s accent, 4.6:1 on cream. Chosen by the owner to replace the original coral red, which felt too strong (owner picked #A96824; this is a hair darker so small text stays readable). Uppercase section labels and counts ("EXAMPLE SEARCH", "ON THIS PAGE", "0 RECIPES"), the "SOON" tag, the current page's footer link, list bullets in long text, error messages and the border of notice boxes, the keyboard focus ring on the page, the text cursor, and the highlight behind selected text.
+- **Toasted Amber** (#A46522): a warm toasted amber, the site’s accent, 4.5:1 on cream (only just enough for small text, so cream must not get any darker). Chosen by the owner to replace the original coral red, which felt too strong (owner picked #A96824; this is a hair darker so small text stays readable). Uppercase section labels and counts ("EXAMPLE SEARCH", "ON THIS PAGE", "0 RECIPES"), the "SOON" tag, the current page's footer link, list bullets in long text, error messages and the border of notice boxes, the keyboard focus ring on the page, the text cursor, the highlight behind selected text, and the thick underline under the person’s first name and its “’s” in the My recipes title (0.14em, 0.12em below the text, one solid bar).
 - **Coral Pink** (#FF6476): reserved, not used on any screen yet. For decoration and big display moments only (28px and up, illustration fills). Only 2.8:1 on cream, so never for small text or behind text.
 
 ### Neutral
-- **Ticket Cream** (#FFFFE6): the page background, panel fill, the text on the green bar and on green buttons, the Sign in pill, the disc behind the Google "G", and the keyboard focus ring inside the green bar.
-- **Sage Muted** (#4A6B55): secondary text, 5.9:1 on cream. The ingredient line under a recipe name, "Last updated" dates, the footer fine print, the signed-in email, the sample note, a busy secondary button's text.
+- **Ticket Cream** (#FFFBEB, "Soft cream"): a little less yellow than before. Chosen by the owner on 2026-11-29 to replace the original #FFFFE6, which looked too yellow. The page background, panel fill, the text on the green bar and on green buttons, the Sign in pill, the disc behind the Google "G", and the keyboard focus ring inside the green bar.
+- **Sage Muted** (#4A6B55): secondary text, 5.7:1 on cream. The ingredient line under a recipe name, "Last updated" dates, the footer fine print, the signed-in email, the sample note, a busy secondary button's text.
 - **Mint Wash** (#E3F2D9): the soft green tint. Ingredient chips, highlighted ingredients in text, the "in testing" status box, the avatar's fallback square, the hover fill of cream pills, inline `code`, and the scrollbar thumb.
 - **Herb Rule** (#BFDDB4): lines only. Panel borders (1.5px), the footer's top line (1.5px), the line under each list row (1px), dotted leaders (2px dotted), and link underlines. Never the only border on a button or input.
 - **Pink Wash** (#FFE6E4): reserved, not used yet. Large decorative areas only. Never behind Toasted Amber text smaller than 19px bold.
