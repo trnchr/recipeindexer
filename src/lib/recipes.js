@@ -1,4 +1,4 @@
-import { makeKeywords } from './keywords.js'
+import { makeKeywords, sameKeywords } from './keywords.js'
 import { supabase } from './supabase.js'
 
 // Everything that saves or loads recipes goes through this file, so pages
@@ -98,15 +98,45 @@ function checkLink(text) {
   return url.href
 }
 
-// The signed-in user's recipes, newest first.
+// Keeps saved search keywords up to date with the current rules in
+// keywords.js. When those rules improve (for example, a fix so
+// "2 lbs boneless, skinless chicken thighs" gives "chicken" and "thigh"),
+// recipes saved earlier still have keywords from the old rules.
+//
+// `rows` must include `ingredients` and `keywords`. Returns the same rows with
+// keywords rebuilt from the ingredients, so a search right now already uses
+// the new rules. Any recipe whose keywords changed is also re-saved, quietly
+// and in the background. If a save fails, nothing is shown: it's tried again
+// the next time the library loads.
+export function withCurrentKeywords(rows) {
+  const updated = rows.map((row) => ({ ...row, keywords: makeKeywords(row.ingredients) }))
+
+  rows.forEach((row, i) => {
+    if (sameKeywords(row.keywords, updated[i].keywords)) return
+    supabase
+      .from('recipes')
+      .update({ keywords: updated[i].keywords })
+      .eq('id', row.id)
+      .then(
+        () => {},
+        () => {},
+      )
+  })
+
+  return updated
+}
+
+// The signed-in user's recipes, newest first. Also brings any out-of-date
+// search keywords up to date (see withCurrentKeywords).
 export async function listRecipes() {
   const { data, error } = await supabase
     .from('recipes')
-    .select(LIST_COLUMNS)
+    .select(`${LIST_COLUMNS}, ingredients, keywords`)
     .order('created_at', { ascending: false })
 
   if (error) throw new Error('Your recipes could not be loaded. Please refresh the page to try again.')
-  return data
+  // The list only needs the LIST_COLUMNS, so ingredients and keywords are left out.
+  return withCurrentKeywords(data).map(({ ingredients: _ingredients, keywords: _keywords, ...recipe }) => recipe)
 }
 
 // One of the signed-in user's recipes, for its own page.
