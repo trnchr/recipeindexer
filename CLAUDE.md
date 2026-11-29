@@ -18,7 +18,7 @@ The owner is new to web development. Explain changes in plain language.
 - `npm run dev`: local site at http://localhost:5173
 - `npm run build`: builds the site into `dist/client`, then `scripts/csp-hashes.js` adds each page's script fingerprints (needed by the security headers)
 - `npm run preview`: builds, then runs the real Cloudflare setup at http://localhost:8787 (needed to try recipe import, since `npm run dev` doesn't run the Worker). Open it as `localhost`, not `127.0.0.1`. Signing in there only works if `http://localhost:8787/**` is in Supabase → Authentication → URL Configuration → Redirect URLs; otherwise Google sign-in returns to the live site.
-- `npm test`: runs the recipe import tests in `worker/import.test.js` (Node's built-in test runner)
+- `npm test`: runs the tests (Node's built-in test runner): recipe import in `worker/import.test.js`, keyword cleanup in `src/lib/keywords.test.js`, search matching in `src/lib/search.test.js`, and the "Simplified" recipe view in `src/lib/simplify.test.js`
 - `npx wrangler dev --test-scheduled`: runs the Worker locally at http://localhost:8787 (run `npm run build` first); `curl.exe http://localhost:8787/__scheduled` triggers the cron
 
 ## Security rules (never break these)
@@ -40,7 +40,7 @@ The owner is new to web development. Explain changes in plain language.
 ## Data and search design
 
 - Each recipe keeps the ingredient lines as written (for example "2 lbs boneless chicken thighs") AND a separate normalized keyword list (lowercase, singular, no amounts, for example `chicken`, `thigh`).
-- All search logic lives in one module (for example `src/lib/search.js` exposing `searchRecipes()`). The UI only calls that function, so the search approach can change later without touching pages.
+- All search logic lives in one module (for example `src/lib/search.js` exposing `searchRecipes()`). The UI only calls that function, so the search approach can change later without touching pages. The matching rules sit in `src/lib/search-match.js`, which only `search.js` imports; it never touches Supabase, so the tests in `src/lib/search.test.js` can load it.
 - Database changes: give the SQL to the owner to run in the Supabase SQL Editor, and also save it as a numbered file in `supabase/migrations/` so there is a record.
 
 ## Hosting notes

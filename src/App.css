@@ -1348,3 +1348,69 @@ button.btn-primary:disabled {
 .add-recipe {
   max-width: 48rem;
 }
+
+/* ---------- "Simplified" switch on a recipe page ---------- */
+
+/* The row under the recipe's details: Edit / Delete (or the delete check)
+   on the left, the Simplified switch pushed to the right. On a narrow screen
+   the switch wraps onto its own line. */
+.recipe-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.recipe-toolbar .simplify-toggle {
+  margin-left: auto;
+}
+
+/* A secondary button with a small on/off track in front of its label. */
+.simplify-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.simplify-toggle__track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border: 1.5px solid var(--deep-herb);
+  border-radius: var(--radius-pill);
+  background: var(--ticket-cream);
+  transition: background-color 150ms var(--ease-out);
+}
+
+/* The knob: left when off, right when on. */
+.simplify-toggle__track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--deep-herb);
+  transition: transform 150ms var(--ease-out);
+}
+
+.simplify-toggle[aria-checked='true'] {
+  background: var(--mint-wash);
+}
+
+.simplify-toggle[aria-checked='true'] .simplify-toggle__track {
+  background: var(--deep-herb);
+}
+
+.simplify-toggle[aria-checked='true'] .simplify-toggle__track::after {
+  background: var(--ticket-cream);
+  transform: translateX(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simplify-toggle__track,
+  .simplify-toggle__track::after {
+    transition: none;
+  }
+}

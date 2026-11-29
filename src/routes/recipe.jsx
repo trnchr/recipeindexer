@@ -7,6 +7,7 @@ import { useSession } from '../lib/auth.js'
 import { useLibraryAddress } from '../lib/libraryAddress.js'
 import { deleteRecipe, detailsLine, getRecipe, siteName } from '../lib/recipes.js'
 import { pageMeta, SITE_NAME } from '../lib/site.js'
+import { simplifyIngredient, simplifySteps } from '../lib/simplify.js'
 
 // One recipe's own page, at /library/<recipe id>.
 // Private page: tell search engines not to list it.
@@ -112,7 +113,23 @@ function RecipeEdit({ recipe, onSaved, onCancel }) {
   )
 }
 
+// The "Simplified" on/off switch. It starts off on every visit.
+function SimplifiedToggle({ on, onChange }) {
+  return (
+    <button className="btn-secondary simplify-toggle" type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      <span className="simplify-toggle__track" aria-hidden="true" />
+      Simplified
+    </button>
+  )
+}
+
 function RecipeView({ recipe, note, confirming, onEdit, onDelete, onKeep }) {
+  // While on, ingredients and steps are shown trimmed (see src/lib/simplify.js).
+  // The saved recipe isn't changed.
+  const [simplified, setSimplified] = useState(false)
+  const ingredients = simplified ? recipe.ingredients.map(simplifyIngredient) : recipe.ingredients
+  const steps = simplified ? simplifySteps(recipe.steps) : recipe.steps
+
   return (
     <>
       <header className="page-head">
@@ -122,18 +139,23 @@ function RecipeView({ recipe, note, confirming, onEdit, onDelete, onKeep }) {
           <p>{detailsLine(recipe)}</p>
           <SourceTag sourceUrl={recipe.source_url} />
         </div>
-        {confirming ? (
-          <ConfirmDelete recipe={recipe} onKeep={onKeep} />
-        ) : (
-          <div className="recipe-actions">
-            <button className="btn-secondary" type="button" onClick={onEdit}>
-              Edit
-            </button>
-            <button className="btn-secondary" type="button" onClick={onDelete}>
-              Delete
-            </button>
-          </div>
-        )}
+        {/* Edit and Delete on the left; the Simplified switch on the right,
+            since it changes only how the recipe is shown. */}
+        <div className="recipe-toolbar">
+          {confirming ? (
+            <ConfirmDelete recipe={recipe} onKeep={onKeep} />
+          ) : (
+            <div className="recipe-actions">
+              <button className="btn-secondary" type="button" onClick={onEdit}>
+                Edit
+              </button>
+              <button className="btn-secondary" type="button" onClick={onDelete}>
+                Delete
+              </button>
+            </div>
+          )}
+          <SimplifiedToggle on={simplified} onChange={setSimplified} />
+        </div>
         {note && (
           <p className="status-note" role="status">
             {note}
@@ -147,7 +169,7 @@ function RecipeView({ recipe, note, confirming, onEdit, onDelete, onKeep }) {
             Ingredients
           </h2>
           <ul className="ingredient-list">
-            {recipe.ingredients.map((line, i) => (
+            {ingredients.map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>
@@ -158,9 +180,9 @@ function RecipeView({ recipe, note, confirming, onEdit, onDelete, onKeep }) {
             <h2 className="section-label" id="steps-title">
               Steps
             </h2>
-            {recipe.steps.length > 0 ? (
+            {steps.length > 0 ? (
               <ol className="step-list">
-                {recipe.steps.map((step, i) => (
+                {steps.map((step, i) => (
                   <li key={i}>{step}</li>
                 ))}
               </ol>
@@ -257,6 +279,7 @@ function SignedIn({ id, userId }) {
   }
   return (
     <RecipeView
+      key={recipe.id}
       recipe={recipe}
       note={note}
       confirming={mode === 'confirm'}
