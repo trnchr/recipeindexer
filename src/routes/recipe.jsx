@@ -5,8 +5,9 @@ import GoogleButton from '../components/GoogleButton.jsx'
 import RecipeForm from '../components/RecipeForm.jsx'
 import { useSession } from '../lib/auth.js'
 import { useLibraryAddress } from '../lib/libraryAddress.js'
-import { deleteRecipe, detailsLine, getRecipe, siteName } from '../lib/recipes.js'
+import { deleteRecipe, getRecipe, siteName } from '../lib/recipes.js'
 import { pageMeta, SITE_NAME } from '../lib/site.js'
+import { formatAmount, scaleIngredient, servingsNumber } from '../lib/scale.js'
 import { simplifyIngredient, simplifySteps } from '../lib/simplify.js'
 
 // One recipe's own page, at /library/<recipe id>.
@@ -113,13 +114,71 @@ function RecipeEdit({ recipe, onSaved, onCancel }) {
   )
 }
 
-// The "Simplified" on/off switch. It starts off on every visit.
+// The "Format" on/off switch (shows the Simplified view from
+// src/lib/simplify.js). It starts off on every visit.
 function SimplifiedToggle({ on, onChange }) {
   return (
     <button className="btn-secondary simplify-toggle" type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
       <span className="simplify-toggle__track" aria-hidden="true" />
-      Simplified
+      Format
     </button>
+  )
+}
+
+// Most servings the + button goes up to.
+const MAX_SERVINGS = 99
+
+// "( Servings:  −  4  + )" in one pill, in the details line under the title.
+// The pill turns amber while the number differs from the recipe's own;
+// − and + take it back. Turned off (greyed out) when the recipe's Servings
+// has no number in it. A short hint sits right under the pill: what it
+// changes when it works, or why it's off.
+function ServingsAdjuster({ saved, value, onChange }) {
+  const off = saved === null
+  const changed = !off && value !== saved
+  return (
+    // The pill, and a hint right under it.
+    <div className="servings-field">
+      <div
+        className="servings-adjuster"
+        role="group"
+        aria-labelledby="servings-adjuster-label"
+        aria-describedby="servings-adjuster-hint"
+        data-changed={changed}
+        data-off={off}
+      >
+        <span className="servings-adjuster__label" id="servings-adjuster-label">
+          Servings:
+        </span>
+        <button
+          className="servings-adjuster__step"
+          type="button"
+          aria-label="Fewer servings"
+          disabled={off || value - 1 < 1}
+          onClick={() => onChange(value - 1)}
+        >
+          −
+        </button>
+        {/* Screen readers announce the new number after each press. */}
+        <output className="servings-adjuster__value" aria-live="polite">
+          {off ? '–' : formatAmount(value)}
+          {/* The amber tint can't be seen by everyone, so say it in words too. */}
+          {changed && <span className="visually-hidden"> (recipe makes {formatAmount(saved)})</span>}
+        </output>
+        <button
+          className="servings-adjuster__step"
+          type="button"
+          aria-label="More servings"
+          disabled={off || value + 1 > MAX_SERVINGS}
+          onClick={() => onChange(value + 1)}
+        >
+          +
+        </button>
+      </div>
+      <p className="servings-field__hint" id="servings-adjuster-hint">
+        {off ? 'Add a number with Edit to scale.' : 'Scales ingredients only, not steps.'}
+      </p>
+    </div>
   )
 }
 
@@ -127,34 +186,51 @@ function RecipeView({ recipe, note, confirming, onEdit, onDelete, onKeep }) {
   // While on, ingredients and steps are shown trimmed (see src/lib/simplify.js).
   // The saved recipe isn't changed.
   const [simplified, setSimplified] = useState(false)
-  const ingredients = simplified ? recipe.ingredients.map(simplifyIngredient) : recipe.ingredients
+  // The servings adjuster starts at the recipe's own servings on every visit.
+  // Changing it scales the ingredient amounts on screen (see src/lib/scale.js).
+  const savedServings = servingsNumber(recipe.servings)
+  const [servings, setServings] = useState(savedServings)
+  const factor = savedServings === null ? 1 : servings / savedServings
+
+  const shown = simplified ? recipe.ingredients.map(simplifyIngredient) : recipe.ingredients
+  const ingredients = shown.map((line) => scaleIngredient(line, factor))
   const steps = simplified ? simplifySteps(recipe.steps) : recipe.steps
 
   return (
     <>
-      <header className="page-head">
+      {/* Less space under this header than other pages (8px, not 40px), so
+          Edit / Delete sit right on top of the Ingredients / Steps boxes. */}
+      <header className="page-head page-head--tight">
         <BackToRecipes />
         <h1 className="headline headline--display">{recipe.title}</h1>
+        {/* Three matching pills on the left: "( Servings: − 4 + )",
+            "( Total time: 45 minutes )" and the Format switch; the source
+            bubble on the right. The servings pill takes the place of the
+            plain "Servings: 4" shown in the recipe list. */}
         <div className="menu-detail menu-detail--split">
-          <p>{detailsLine(recipe)}</p>
+          <div className="recipe-details">
+            <ServingsAdjuster saved={savedServings} value={servings} onChange={setServings} />
+            <p className="recipe-details__time">{`Total time: ${recipe.total_time ?? ''}`.trim()}</p>
+            <SimplifiedToggle on={simplified} onChange={setSimplified} />
+          </div>
           <SourceTag sourceUrl={recipe.source_url} />
         </div>
-        {/* Edit and Delete on the left; the Simplified switch on the right,
-            since it changes only how the recipe is shown. */}
+        {/* Small Edit and Delete pills (or the delete check) on the right. */}
         <div className="recipe-toolbar">
-          {confirming ? (
-            <ConfirmDelete recipe={recipe} onKeep={onKeep} />
-          ) : (
-            <div className="recipe-actions">
-              <button className="btn-secondary" type="button" onClick={onEdit}>
-                Edit
-              </button>
-              <button className="btn-secondary" type="button" onClick={onDelete}>
-                Delete
-              </button>
-            </div>
-          )}
-          <SimplifiedToggle on={simplified} onChange={setSimplified} />
+          <div className="recipe-toolbar__end">
+            {confirming ? (
+              <ConfirmDelete recipe={recipe} onKeep={onKeep} />
+            ) : (
+              <div className="recipe-actions">
+                <button className="btn-secondary btn-small" type="button" onClick={onEdit}>
+                  Edit
+                </button>
+                <button className="btn-secondary btn-small" type="button" onClick={onDelete}>
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
         </div>
         {note && (
           <p className="status-note" role="status">
