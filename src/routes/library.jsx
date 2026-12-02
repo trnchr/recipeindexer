@@ -16,9 +16,6 @@ export function meta() {
   })
 }
 
-// Features that are planned but not built yet, listed like a menu.
-const COMING_UP = ['Recipe photos']
-
 function SignedOut() {
   const [error, setError] = useState(null)
   return (
@@ -221,36 +218,17 @@ function SignedIn({ session }) {
         </p>
       </header>
 
-      <div className="library-grid">
-        <section className="panel" aria-labelledby="library-title">
-          <h2 className="section-label" id="library-title">
-            Your library
-          </h2>
-          {listNote && (
-            <p className="status-note" role="status">
-              {listNote}
-            </p>
-          )}
-          {libraryBody}
-        </section>
-
-        <section className="panel" aria-labelledby="coming-title">
-          <h2 className="section-label" id="coming-title">
-            Coming soon
-          </h2>
-          <ul className="menu">
-            {COMING_UP.map((item) => (
-              <li className="menu-item" key={item}>
-                <p className="menu-line">
-                  <span className="menu-name menu-name--quiet">{item}</span>
-                  <span className="leader" aria-hidden="true" />
-                  <span className="menu-soon">soon</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <section className="panel" aria-labelledby="library-title">
+        <h2 className="section-label" id="library-title">
+          Your library
+        </h2>
+        {listNote && (
+          <p className="status-note" role="status">
+            {listNote}
+          </p>
+        )}
+        {libraryBody}
+      </section>
     </>
   )
 }

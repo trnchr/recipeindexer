@@ -683,14 +683,6 @@
   white-space: nowrap;
 }
 
-.menu-soon {
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--amber-ink);
-}
-
 .menu-detail {
   margin-top: var(--space-xs);
   font-size: 0.9375rem;
@@ -781,18 +773,6 @@ a.source-tag--link:hover {
 .home-stack {
   display: grid;
   gap: var(--block-gap);
-}
-
-.library-grid {
-  display: grid;
-  gap: var(--block-gap);
-  align-items: start;
-}
-
-@media (min-width: 900px) {
-  .library-grid {
-    grid-template-columns: 3fr 2fr;
-  }
 }
 
 /* "Start your own library": text and button side by side on wide screens. */
@@ -1360,11 +1340,10 @@ button.btn-primary:disabled {
   max-width: 48rem;
 }
 
-/* ---------- "Simplified" switch on a recipe page ---------- */
+/* ---------- "Format" switch on a recipe page ---------- */
 
 /* The row under the recipe's details: Edit / Delete (or the delete check)
-   on the left, the Simplified switch pushed to the right. On a narrow screen
-   the switch wraps onto its own line. */
+   pushed to the right. */
 .recipe-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1372,8 +1351,172 @@ button.btn-primary:disabled {
   gap: var(--space-sm);
 }
 
-.recipe-toolbar .simplify-toggle {
+/* Edit / Delete (or the delete check) pushed to the right end of the row. */
+.recipe-toolbar__end {
   margin-left: auto;
+}
+
+/* A recipe's page: only 8px between the header and the Ingredients / Steps
+   boxes (instead of the usual 40px), so the small Edit / Delete pills sit
+   right on top of the boxes. */
+.page-head--tight {
+  margin-bottom: var(--space-sm);
+}
+
+/* A small Secondary button, about the size of the "Source: …" bubble:
+   Edit and Delete on a recipe's page. */
+.btn-small {
+  min-height: 0;
+  padding: 2px 12px;
+  font-size: 0.875rem;
+}
+
+/* The details line on a recipe's page: three matching pills (servings,
+   total time, Format). On a narrow screen they wrap onto more lines.
+   Lined up along their tops, so a hint under the servings pill doesn't
+   push the other pills down. */
+.recipe-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+/* The source bubble beside the pills stays level with them (centered on
+   the 44px pill height), even when a hint under the servings pill makes
+   the row taller. */
+.recipe-details + .source-tag {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+/* "( Total time: 45 minutes )": the same pill as the servings adjuster and
+   the Format switch (44px, Ticket Green outline, cream, 1rem at 500),
+   but only a label, not a button. */
+.recipe-details__time {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--ticket-green);
+  border-radius: var(--radius-pill);
+  background: var(--ticket-cream);
+  color: var(--deep-herb);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ---------- Servings adjuster on a recipe page ---------- */
+
+/* "( Servings  −  4  + )": one pill, the same height and outline as the
+   Secondary buttons beside it. It turns amber (Amber Wash fill, Toasted
+   Amber border) while the number differs from the recipe's own. */
+.servings-adjuster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 4px 0 18px;
+  border: 1.5px solid var(--ticket-green);
+  border-radius: var(--radius-pill);
+  background: var(--ticket-cream);
+  color: var(--deep-herb);
+  font-size: 1rem;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+
+.servings-adjuster[data-changed='true'] {
+  border-color: var(--amber-ink);
+  background: var(--amber-wash);
+}
+
+/* On the amber pill, the hover circle is cream instead of green. */
+.servings-adjuster[data-changed='true'] .servings-adjuster__step:hover:not(:disabled) {
+  background: var(--ticket-cream);
+}
+
+/* No number in Servings: the pill is clearly turned off. A dashed light
+   outline instead of the solid green one, and everything inside faded. */
+.servings-adjuster[data-off='true'] {
+  border-style: dashed;
+  border-color: var(--herb-rule);
+  color: var(--sage-muted);
+  cursor: not-allowed;
+}
+
+.servings-adjuster[data-off='true'] > * {
+  opacity: 0.6;
+}
+
+/* The pill with its hint underneath, as one block. */
+.servings-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+/* The hint right under the pill ("Scales ingredients only, not steps."
+   or, when off, "Add a number with Edit to scale."), lined up with the
+   "Servings:" text inside it. It's kept as wide as the pill (width 0 plus
+   min-width 100%), so it wraps under the pill instead of pushing the
+   Total time pill to the right. */
+.servings-field__hint {
+  width: 0;
+  min-width: 100%;
+  padding: 0 4px 0 20px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--sage-muted);
+}
+
+.servings-adjuster__label {
+  margin-right: var(--space-xs);
+  font-weight: 500;
+}
+
+/* Round − and + inside the pill, with a light circle on hover. */
+.servings-adjuster__step {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.servings-adjuster__step:hover:not(:disabled) {
+  background: var(--herb-rule);
+}
+
+/* Greyed out when it can't be used (at 1 or 99, or no number in Servings). */
+.servings-adjuster__step:disabled {
+  cursor: not-allowed;
+  color: var(--sage-muted);
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .servings-adjuster,
+  .servings-adjuster__step {
+    transition: none;
+  }
+}
+
+/* Wide enough for "12" or "2½" without the + button moving. */
+.servings-adjuster__value {
+  min-width: 2.5ch;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--deep-herb);
 }
 
 /* A secondary button with a small on/off track in front of its label. */

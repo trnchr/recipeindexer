@@ -7,7 +7,7 @@
     "dev": "react-router dev",
     "build": "react-router build && node scripts/csp-hashes.js",
     "lint": "oxlint",
-    "test": "node --test worker/import.test.js src/lib/keywords.test.js src/lib/search.test.js src/lib/simplify.test.js",
+    "test": "node --test worker/import.test.js src/lib/keywords.test.js src/lib/search.test.js src/lib/simplify.test.js src/lib/scale.test.js",
     "preview": "npm run build && wrangler dev"
   },
   "dependencies": {
