@@ -55,6 +55,16 @@ export function toLines(text) {
     .filter(Boolean)
 }
 
+// Like toLines, but also removes a bullet at the start of each line
+// ("• 8 oz pasta" -> "8 oz pasta"), which some recipe sites include. A dash,
+// star or plus only counts when a space follows. Without this, the servings
+// adjuster can't find the amount. The same rule is in worker/recipe-data.js.
+export function toIngredients(text) {
+  return toLines(text)
+    .map((line) => line.replace(/^(?:[•·▪▫◦‣∙●○■□]|[-*+–—](?=\s))\s*/, ''))
+    .filter(Boolean)
+}
+
 // Like toLines, but also removes numbering people often type ("1.", "Step 2:"),
 // since steps are numbered when shown.
 function toSteps(text) {
@@ -156,7 +166,7 @@ export async function getRecipe(id) {
 // Throws an Error whose message can be shown to the user.
 function formToRow(form) {
   const title = form.title.trim()
-  const ingredients = toLines(form.ingredients)
+  const ingredients = toIngredients(form.ingredients)
 
   if (!title) throw new Error('Please give the recipe a title.')
   if (ingredients.length === 0) throw new Error('Please add at least one ingredient.')

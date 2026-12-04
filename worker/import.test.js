@@ -155,6 +155,11 @@ describe('reading a recipe from a page', () => {
     assert.equal(readRecipe(page({ ...BASIC, recipeIngredient: [] }), 'https://site.com/'), null)
   })
 
+  test('removes bullets at the start of ingredient lines', () => {
+    const data = { ...BASIC, recipeIngredient: ['• 8 oz dried pasta', '- 2 eggs', '-5 degrees'] }
+    assert.deepEqual(readRecipe(page(data), 'https://site.com/').ingredients, ['8 oz dried pasta', '2 eggs', '-5 degrees'])
+  })
+
   test('limits how many ingredient lines are kept', () => {
     const data = { ...BASIC, recipeIngredient: Array.from({ length: 500 }, (_, i) => `item ${i}`) }
     assert.equal(readRecipe(page(data), 'https://site.com/').ingredients.length, 200)

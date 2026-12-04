@@ -129,10 +129,18 @@ export function tidyBrackets(line) {
     .trim()
 }
 
+// A bullet some sites put at the start of each ingredient line:
+//   "• 8 oz pasta" -> "8 oz pasta"
+// A dash, star or plus only counts when a space follows ("- 2 eggs"), so a
+// line like "-5 degrees" is left alone. The same rule is in src/lib/recipes.js.
+export function removeBullet(line) {
+  return line.replace(/^\s*(?:[•·▪▫◦‣∙●○■□]|[-*+–—](?=\s))\s*/, '')
+}
+
 function ingredientLines(recipe) {
   const raw = [recipe.recipeIngredient ?? recipe.ingredients ?? []].flat()
   return raw
-    .map((line) => tidyBrackets(cleanText(line, LIMITS.line)))
+    .map((line) => removeBullet(tidyBrackets(cleanText(line, LIMITS.line))))
     .filter(Boolean)
     .slice(0, LIMITS.lines)
 }
