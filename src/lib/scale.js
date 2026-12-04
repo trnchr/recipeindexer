@@ -9,6 +9,8 @@
 //   "2-3 cloves"     ->  "3-4½ cloves"
 //   at 4 -> 2: "2 cups flour" -> "1 cup flour" (word forms follow the amount)
 //
+// A bullet before the amount is fine: "• 8 oz" -> "• 12 oz".
+//
 // Left alone: lines with no amount at the start ("Salt to taste"), headings
 // ("For the sauce:"), amounts in the middle of a line, and sizes such as
 // "1-inch piece of ginger". On purpose, by the owner's choice: units are
@@ -64,8 +66,14 @@ const WORD_AFTER = new RegExp(`^(\\s+(?:(?:${SIZE_WORDS})\\s+)?)([a-zA-Zñ]+)\\b
 // One amount: "1 1/2", "1½", "1/2", "1.5", "2" or "½".
 const AMOUNT = `(?:\\d+\\s+\\d+/\\d+|\\d+\\s*[${CHARS}]|\\d+/\\d+|\\d+(?:\\.\\d+)?|[${CHARS}])`
 
-// An amount at the start of a line, optionally a range ("2-3", "2 to 3").
-const LEADING_AMOUNT = new RegExp(`^(\\s*)(${AMOUNT})(?:(\\s*(?:-|–|—|to)\\s*)(${AMOUNT}))?`)
+// A bullet some recipes have before the amount ("• 8 oz pasta"). It is kept
+// as it is, and the amount after it is scaled. A dash, star or plus only
+// counts when a space follows.
+const BULLET = '(?:[•·▪▫◦‣∙●○■□]|[-*+–—](?=\\s))\\s*'
+
+// An amount at the start of a line (after an optional bullet), optionally a
+// range ("2-3", "2 to 3").
+const LEADING_AMOUNT = new RegExp(`^(\\s*(?:${BULLET})?)(${AMOUNT})(?:(\\s*(?:-|–|—|to)\\s*)(${AMOUNT}))?`)
 
 // After the amount: a size rather than a quantity ("1-inch", '2"', "1 inch").
 const SIZE_AFTER = /^(?:-?\s*(?:inch|in\b|cm\b)|")/i

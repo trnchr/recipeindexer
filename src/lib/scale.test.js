@@ -138,4 +138,17 @@ describe('scaleIngredient', () => {
   test('does not mistake words starting with "to" for a range', () => {
     assert.equal(scaleIngredient('2 tomatoes', 2), '4 tomatoes')
   })
+
+  test('scales the amount after a bullet and keeps the bullet', () => {
+    assert.equal(
+      scaleIngredient('• 8 oz (225g) dried pasta (bucatini, rigatoni, or spaghetti work well)', 1.5),
+      '• 12 oz (225g) dried pasta (bucatini, rigatoni, or spaghetti work well)',
+    )
+    assert.equal(scaleIngredient('- 2 cups flour', 0.5), '- 1 cup flour')
+    assert.equal(scaleIngredient('* 1 egg', 2), '* 2 eggs')
+  })
+
+  test('does not treat a dash stuck to a number as a bullet', () => {
+    assert.equal(scaleIngredient('-5 degrees', 2), '-5 degrees')
+  })
 })
